@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CH3 - Configuration électronique et tableau périodique</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --bleu:#1F4E79;--bleu2:#2E75B6;--bleu3:#D6E4F0;
+  --rouge:#C00000;--vert:#1E6B2E;--orange:#E67E22;--violet:#7D3C98;
+  --turquoise:#148F77;--gris:#F4F4F4;--gris2:#DDDDDD;--noir:#1A1A1A;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#ECEFF4;color:var(--noir);font-size:15px;}
+.eleve-header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:white;border-bottom:2px solid var(--gris2);padding:10px 20px;}
+.eleve-header h2{font-size:14px;font-weight:700;color:var(--bleu);margin-right:6px;white-space:nowrap;}
+.field{display:flex;align-items:center;gap:5px;font-size:13px;}
+.field label{color:#555;white-space:nowrap;}
+.field input{border:1px solid var(--gris2);border-radius:4px;padding:3px 7px;font-size:13px;width:130px;}
+.field input.short{width:60px;}
+header{background:var(--bleu);color:white;padding:12px 24px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 8px rgba(0,0,0,0.3);}
+.header-badge{background:var(--rouge);color:white;font-weight:700;font-size:14px;padding:6px 12px;border-radius:6px;white-space:nowrap;}
+.header-titles h1{font-size:17px;font-weight:700;line-height:1.2;}
+.header-titles p{font-size:12px;opacity:0.75;margin-top:2px;}
+.print-bar{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:10px 20px 4px;}
+.btn-print{background:var(--bleu);color:white;border:none;border-radius:7px;padding:9px 20px;font-size:14px;font-weight:700;cursor:pointer;}
+.btn-print:hover{opacity:.88;}
+.toolbox{margin:0 20px 14px;background:white;border:2px solid var(--bleu2);border-radius:10px;overflow:hidden;}
+.toolbox-header{background:var(--bleu2);color:white;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none;}
+.toolbox-header:hover{background:var(--bleu);}
+.toolbox-body{padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;}
+.toolbox-body.collapsed{display:none;}
+.def-card{background:var(--gris);border-left:4px solid var(--bleu2);border-radius:6px;padding:10px 12px;}
+.def-card h4{color:var(--bleu);font-size:13px;margin-bottom:6px;}
+.def-card p{font-size:13px;line-height:1.7;text-align:justify;}
+.def-card .formula{background:white;border:1px solid var(--gris2);border-radius:4px;padding:6px 10px;margin-top:6px;font-size:13px;text-align:center;}
+.tabs-wrapper{margin:0 20px 20px;}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px;}
+.tab-btn{background:white;border:2px solid var(--gris2);border-bottom:none;border-radius:8px 8px 0 0;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;color:#666;white-space:nowrap;transition:all .2s;}
+.tab-btn:hover{background:var(--bleu3);color:var(--bleu);}
+.tab-btn.active{background:var(--bleu);color:white;border-color:var(--bleu);}
+.tab-content{background:white;border:2px solid var(--gris2);border-radius:0 8px 8px 8px;padding:20px;display:none;}
+.tab-content.active{display:block;}
+.situation-header{display:flex;align-items:flex-start;gap:14px;margin-bottom:16px;}
+.situation-num{background:var(--rouge);color:white;font-weight:700;font-size:20px;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.situation-header h2{font-size:17px;color:var(--bleu);margin-bottom:4px;}
+.situation-header p{font-size:13px;color:#555;line-height:1.5;}
+.canvas-zone{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;}
+canvas{border:2px solid var(--gris2);border-radius:8px;background:#F8FBFF;display:block;}
+.controls{display:flex;flex-direction:column;gap:8px;min-width:200px;}
+.ctrl-section{font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:1px;margin-top:4px;}
+.slider-zone{display:flex;flex-direction:column;gap:4px;margin-top:2px;}
+.slider-zone label{font-size:12px;color:#555;font-weight:600;}
+.slider-zone input[type=range]{width:100%;cursor:pointer;}
+.slider-val{font-size:14px;font-weight:700;color:var(--bleu);text-align:center;background:var(--bleu3);border-radius:4px;padding:3px 8px;margin-top:2px;}
+.info-box{background:var(--bleu3);border:1px solid var(--bleu2);border-radius:6px;padding:8px 10px;font-size:12px;margin-top:4px;line-height:1.6;}
+.info-box strong{color:var(--bleu);display:block;margin-bottom:3px;}
+.piege-box{background:#FFF8E1;border:2px solid #F0C040;border-radius:8px;padding:8px 12px;font-size:12px;margin-top:6px;line-height:1.5;}
+.piege-box strong{color:#8B6000;}
+.result-box{background:#F0F4FF;border:1px solid var(--bleu2);border-radius:6px;padding:8px 10px;font-size:12px;margin-top:6px;line-height:1.9;}
+.result-box strong{color:var(--bleu);display:block;margin-bottom:3px;}
+.result-row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #dde;padding:2px 0;}
+.result-row:last-child{border-bottom:none;}
+.result-label{color:#444;}
+.result-val{font-weight:700;color:var(--bleu);}
+.result-val.accent{color:var(--rouge);}
+.questions{margin-top:16px;border-top:2px solid var(--bleu3);padding-top:14px;}
+.q-title{font-size:12px;font-weight:700;color:var(--bleu);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px;}
+.question{background:var(--gris);border-left:4px solid var(--bleu2);border-radius:0 6px 6px 0;padding:9px 12px;margin-bottom:8px;}
+.code{display:inline-block;color:white;font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;margin-right:5px;}
+.code-app{background:#1F4E79;}.code-rea{background:#1E6B2E;}.code-val{background:#7D3C98;}
+.question p{font-size:13px;line-height:1.6;margin-bottom:6px;}
+textarea{width:100%;border:1.5px solid var(--gris2);border-radius:4px;padding:6px 8px;font-size:13px;font-family:inherit;resize:vertical;min-height:52px;background:#FAFAFA;}
+textarea:focus{outline:none;border-color:var(--bleu2);}
+.nav-bottom{display:flex;justify-content:flex-end;margin-top:14px;gap:8px;}
+.btn-nav{background:var(--bleu);color:white;border:none;border-radius:6px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer;}
+.btn-nav:hover{background:var(--bleu2);}
+.perio-grid{display:grid;grid-template-columns:repeat(18,1fr);gap:2px;margin:10px 0;font-size:10px;}
+.perio-cell{border:1.5px solid #bbb;border-radius:3px;padding:3px 2px;text-align:center;cursor:pointer;background:#f5f5f5;transition:all .15s;min-width:0;}
+.perio-cell:hover{border-color:var(--bleu2);background:var(--bleu3);}
+.perio-cell.selected{border-color:var(--bleu);background:var(--bleu);color:white;}
+.perio-cell.gaz-noble{background:#FFF3CD;border-color:#F0C040;}
+.perio-cell.alcalin{background:#D6EAF8;border-color:#2E75B6;}
+.perio-cell.halogene{background:#D5F5E3;border-color:#1E6B2E;}
+.perio-cell.selected.gaz-noble,.perio-cell.selected.alcalin,.perio-cell.selected.halogene{background:var(--bleu);color:white;}
+.perio-z{font-size:8px;color:#888;display:block;line-height:1;}
+.perio-sym{font-size:13px;font-weight:700;display:block;line-height:1.3;}
+.perio-nom{font-size:7.5px;color:#555;display:block;overflow:hidden;white-space:nowrap;}
+.perio-empty{background:transparent;border:none;cursor:default;}
+.perio-legend{display:flex;gap:10px;font-size:11px;margin-top:4px;flex-wrap:wrap;}
+.leg-item{display:flex;align-items:center;gap:4px;}
+.leg-swatch{width:14px;height:14px;border-radius:3px;border:1px solid #aaa;}
+.ion-select-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
+.ion-select-btn{border:2px solid var(--gris2);border-radius:6px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;background:white;transition:all .15s;}
+.ion-select-btn:hover{border-color:var(--bleu2);}
+.ion-select-btn.active{border-color:var(--bleu);background:var(--bleu);color:white;}
+@media print{
+  @page{margin:0.7cm;}
+  body{background:white;font-size:10pt;}
+  .btn,.btn-print,.print-bar,.tab-btn,.btn-nav,.controls,.toolbox{display:none!important;}
+  .tabs{display:none!important;}
+  canvas,.canvas-zone{display:none!important;}
+  .tab-content{display:block!important;border:1px solid #ccc;page-break-inside:unset;margin-bottom:10pt;padding:8px;}
+  .situation-header{margin-bottom:6px;}
+  .question{page-break-inside:avoid;padding:5px 8px;margin-bottom:5px;}
+  textarea{border:1px solid #bbb;min-height:28pt;background:white;}
+  .data-box,.piege-box,.info-box,.result-box{display:none!important;}
+  .header-badge{background:#C00000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .eleve-header{margin:0 0 6px 0;padding:8px 12px;}
+  header{padding:8px 14px;}
+  .tabs-wrapper{margin:0;}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ BANDEAU ÉLÈVE ═══ -->
+<div class="eleve-header">
+  <h2>CH3 - Configuration électronique &amp; tableau périodique &nbsp;|&nbsp; 2<sup>nde</sup></h2>
+  <div class="field"><label>Nom :</label><input type="text" placeholder="………………………………"></div>
+  <div class="field"><label>Prénom :</label><input type="text" placeholder="………………………………"></div>
+  <div class="field"><label>Classe :</label><input type="text" placeholder="2nde …" class="short"></div>
+  <div class="field"><label>Date :</label><input type="text" placeholder="…/…/……" class="short"></div>
+  <div class="field"><label>Groupe :</label><input type="text" placeholder="……" class="short"></div>
+  <div class="field"><label>Note :</label><input type="text" placeholder="… / 20" class="short"></div>
+</div>
+
+<!-- ═══ HEADER ═══ -->
+<header>
+  <div class="header-badge">CH3</div>
+  <div class="header-titles">
+    <h1>🔬 Configuration électronique et tableau périodique</h1>
+    <p>CH3 - Noyau de l'atome et configuration électronique - 2nde</p>
+  </div>
+</header>
+
+<!-- ═══ BARRE ACTIONS ═══ -->
+<div class="print-bar">
+  <button class="btn-print" onclick="window.print()">🖨️ Imprimer / Exporter PDF</button>
+  <button class="btn-print" style="background:var(--vert)" onclick="sauvegarder()">💾 Sauvegarder</button>
+  <button class="btn-print" style="background:var(--orange)" onclick="charger()">📂 Charger</button>
+  <span id="save-status" style="font-size:12px;color:#555;align-self:center;"></span>
+</div>
+
+<!-- ═══ BOÎTE À OUTILS ═══ -->
+<div class="toolbox">
+  <div class="toolbox-header" onclick="toggleToolbox()">🧰 Boîte à outils - Notions essentielles <span id="toolbox-arrow">▼</span></div>
+  <div class="toolbox-body" id="toolbox-body">
+    <div class="def-card">
+      <h4>📌 Configuration électronique</h4>
+      <p>Les électrons se répartissent sur des couches :<br>
+         Couche 1 (\(n=1\)) : max <strong>\(2\)</strong> électrons<br>
+         Couche 2 (\(n=2\)) : max <strong>\(8\)</strong> électrons<br>
+         Couche 3 (\(n=3\)) : max <strong>\(8\)</strong> électrons (\(Z \leq 18\))</p>
+      <div class="formula">Ex : Na (\(Z=11\)) \(\rightarrow\) \(1s^2\, 2s^2\, 2p^6\, 3s^1\)</div>
+    </div>
+    <div class="def-card">
+      <h4>📌 Électrons de valence</h4>
+      <p>Ce sont les électrons de la <strong>dernière couche</strong> (couche externe). Ils déterminent les propriétés chimiques de l'élément.</p>
+      <div class="formula">Na (\(Z=11\)) \(\rightarrow\) <strong>\(1\)</strong> électron de valence</div>
+    </div>
+    <div class="def-card">
+      <h4>📌 Règle du duet / octet</h4>
+      <p>Les atomes cherchent à avoir la configuration électronique d'un gaz noble :<br>
+         - \(2\) électrons en couche 1 (duet) pour H, He, Li<br>
+         - \(8\) électrons en couche externe (octet) pour les autres</p>
+    </div>
+    <div class="def-card">
+      <h4>📌 Ions monoatomiques</h4>
+      <p>Un atome gagne ou perd des électrons pour acquérir la configuration électronique du gaz noble le plus proche.</p>
+      <div class="formula">\(\text{Na} \rightarrow \text{Na}^+ + 1e^-\) &nbsp;|&nbsp; \(\text{Cl} + 1e^- \rightarrow \text{Cl}^-\)</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ONGLETS ═══ -->
+<div class="tabs-wrapper">
+  <div class="tabs">
+    <button class="tab-btn active"  onclick="showTab(0)">1 - Configuration électronique</button>
+    <button class="tab-btn"         onclick="showTab(1)">2 - Tableau périodique</button>
+    <button class="tab-btn"         onclick="showTab(2)">3 - Ions monoatomiques</button>
+    <button class="tab-btn"         onclick="showTab(3)">4 - Bilan</button>
+  </div>
+
+  <!-- ══ ONGLET 1 - Configuration électronique ══ -->
+  <div class="tab-content active" id="tab-0">
+    <div class="situation-header">
+      <div class="situation-num">1</div>
+      <div>
+        <h2>Configuration électronique des atomes</h2>
+        <p>Fais varier le numéro atomique \(Z\) avec le curseur. Les électrons se placent couche par couche.</p>
+      </div>
+    </div>
+    <div class="canvas-zone">
+      <canvas id="c0" width="560" height="320"></canvas>
+      <div class="controls">
+        <div class="ctrl-section">Numéro atomique</div>
+        <div class="slider-zone">
+          <label>Z = <span id="z-val">1</span></label>
+          <input type="range" min="1" max="18" value="1" id="slider-z" oninput="onSliderZ(this.value)">
+          <div class="slider-val" id="elem-name">Hydrogène (H)</div>
+        </div>
+        <div class="result-box" id="result-config">
+          <strong>Résultats</strong>
+          <div class="result-row"><span class="result-label">Symbole</span><span class="result-val" id="r-sym">H</span></div>
+          <div class="result-row"><span class="result-label">Z</span><span class="result-val" id="r-z">1</span></div>
+          <div class="result-row"><span class="result-label">Configuration électronique</span><span class="result-val" id="r-config">1s¹</span></div>
+          <div class="result-row"><span class="result-label">Électrons de valence</span><span class="result-val accent" id="r-val">1</span></div>
+          <div class="result-row"><span class="result-label">Couche de valence</span><span class="result-val" id="r-couche-val">n = 1</span></div>
+          <div class="result-row"><span class="result-label">Ligne / Colonne</span><span class="result-val" id="r-pos">1 / 1</span></div>
+          <div class="result-row"><span class="result-label">Famille</span><span class="result-val" id="r-fam">Autre</span></div>
+        </div>
+        <div class="info-box"><strong>Rappel</strong>Le noyau (protons + neutrons) est représenté ici par un cercle central. Seul le <strong>cortège électronique</strong> est à étudier dans ce chapitre.</div>
+      </div>
+    </div>
+    <div class="questions">
+      <div class="q-title">📋 Questions</div>
+      <div class="question">
+        <p><span class="code code-app">APP</span><b>Q1.</b> Règle le curseur sur \(Z = 8\) (oxygène). Quelle est sa configuration électronique ? Combien d'électrons de valence possède-t-il ?</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-app">APP</span><b>Q2.</b> Règle sur \(Z = 17\) (chlore). Sur quelle couche se trouvent ses électrons de valence ? Combien en a-t-il ?</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-rea">REA</span><b>Q3.</b> Sans utiliser l'outil, donne la configuration électronique du sodium (\(Z = 11\)) et du magnésium (\(Z = 12\)). Vérifie ensuite avec le curseur.</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-val">VAL</span><b>Q4.</b> Parmi les éléments \(Z = 2\), \(Z = 10\), \(Z = 18\), qu'ont-ils en commun ? Quel est le nom de leur famille ?</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-rea">REA</span><b>Q5.</b> Sans utiliser le curseur, donne la configuration électronique du bore (\(Z = 5\)) sous la forme orbitales (\(ns^x np^y\)). Vérifie ensuite avec le curseur.</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+    </div>
+    <div class="nav-bottom"><button class="btn-nav" onclick="showTab(1)">Situation suivante →</button></div>
+  </div>
+
+  <!-- ══ ONGLET 2 - Tableau périodique ══ -->
+  <div class="tab-content" id="tab-1">
+    <div class="situation-header">
+      <div class="situation-num">2</div>
+      <div>
+        <h2>Le tableau périodique (\(Z = 1\) à \(18\))</h2>
+        <p>Clique sur un élément pour afficher ses informations. Les couleurs indiquent les familles chimiques.</p>
+      </div>
+    </div>
+    <div id="perio-container" style="overflow-x:auto;padding-bottom:6px;"></div>
+    <div class="perio-legend">
+      <div class="leg-item"><div class="leg-swatch" style="background:#FFF3CD;border-color:#F0C040;"></div>Gaz nobles</div>
+      <div class="leg-item"><div class="leg-swatch" style="background:#D6EAF8;border-color:#2E75B6;"></div>Métaux alcalins (col. 1)</div>
+      <div class="leg-item"><div class="leg-swatch" style="background:#D5F5E3;border-color:#1E6B2E;"></div>Halogènes (col. 17)</div>
+      <div class="leg-item"><div class="leg-swatch" style="background:#f5f5f5;border-color:#bbb;"></div>Autres</div>
+    </div>
+    <div class="result-box" id="perio-info" style="margin-top:12px;">
+      <strong>Clique sur un élément pour l'explorer</strong>
+      <div class="result-row"><span class="result-label">Élément</span><span class="result-val" id="pi-elem">-</span></div>
+      <div class="result-row"><span class="result-label">Configuration électronique</span><span class="result-val" id="pi-config">-</span></div>
+      <div class="result-row"><span class="result-label">Électrons de valence</span><span class="result-val accent" id="pi-val">-</span></div>
+      <div class="result-row"><span class="result-label">Couche de valence</span><span class="result-val" id="pi-couche-val">-</span></div>
+      <div class="result-row"><span class="result-label">Période (ligne)</span><span class="result-val" id="pi-per">-</span></div>
+      <div class="result-row"><span class="result-label">Famille</span><span class="result-val" id="pi-fam">-</span></div>
+    </div>
+    <div class="questions" style="margin-top:10px;">
+      <div class="q-title">📋 Questions</div>
+      <div class="question">
+        <p><span class="code code-app">APP</span><b>Q1.</b> Clique sur He, Ne et Ar. Combien d'électrons de valence ont-ils ? Que remarques-tu ? Quel est le nom de leur famille ?</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-app">APP</span><b>Q2.</b> Explore la colonne 1 (H, Li, Na). Combien d'électrons de valence ont-ils ? Pourquoi dit-on qu'ils appartiennent à la même « famille » chimique ?</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-app">APP</span><b>Q3.</b> Observe la structure du tableau : combien d'éléments compte la 1ère période ? La 2ème ? La 3ème ? À quoi correspond chaque nouvelle ligne (période) ?</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-rea">REA</span><b>Q4.</b> Sans utiliser l'outil, place mentalement Si (\(Z=14\)) dans le tableau. Dans quelle période et quelle colonne se trouve-t-il ? Justifie à partir de sa configuration électronique.</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-val">VAL</span><b>Q5.</b> Formule une règle générale : comment la configuration électronique d'un atome permet-elle de déterminer sa position dans le tableau périodique ? (période = ? / colonne = ?)</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+    </div>
+    <div class="nav-bottom">
+      <button class="btn-nav" onclick="showTab(0)">← Précédente</button>
+      <button class="btn-nav" onclick="showTab(2)">Situation suivante →</button>
+    </div>
+  </div>
+
+  <!-- ══ ONGLET 3 - Ions monoatomiques ══ -->
+  <div class="tab-content" id="tab-2">
+    <div class="situation-header">
+      <div class="situation-num">3</div>
+      <div>
+        <h2>Formation des ions monoatomiques</h2>
+        <p>Choisis un atome. Observe comment il gagne ou perd des électrons pour acquérir la configuration électronique d'un gaz noble.</p>
+      </div>
+    </div>
+    <div class="canvas-zone">
+      <canvas id="c2" width="580" height="300"></canvas>
+      <div class="controls">
+        <div class="ctrl-section">Choisir un atome</div>
+        <div class="ion-select-row" id="ion-btns">
+          <button class="ion-select-btn active" onclick="selectIon('Na',this)">Na</button>
+          <button class="ion-select-btn" onclick="selectIon('Cl',this)">Cl</button>
+          <button class="ion-select-btn" onclick="selectIon('Ca',this)">Ca</button>
+          <button class="ion-select-btn" onclick="selectIon('Mg',this)">Mg</button>
+          <button class="ion-select-btn" onclick="selectIon('K',this)">K</button>
+          <button class="ion-select-btn" onclick="selectIon('F',this)">F</button>
+          <button class="ion-select-btn" onclick="selectIon('H',this)">H</button>
+          <button class="ion-select-btn" onclick="selectIon('O',this)">O</button>
+        </div>
+        <div class="result-box" id="ion-result">
+          <strong>Résultats</strong>
+          <div class="result-row"><span class="result-label">Atome</span><span class="result-val" id="ir-atome">Na (Z=11)</span></div>
+          <div class="result-row"><span class="result-label">Configuration électronique (atome)</span><span class="result-val" id="ir-conf-at">(2, 8, 1) - 1s² 2s² 2p⁶ 3s¹</span></div>
+          <div class="result-row"><span class="result-label">Gaz noble visé</span><span class="result-val" id="ir-gaz">Ne - 1s² 2s² 2p⁶</span></div>
+          <div class="result-row"><span class="result-label">Perd / gagne</span><span class="result-val accent" id="ir-delta">perd 1 e⁻</span></div>
+          <div class="result-row"><span class="result-label">Ion formé</span><span class="result-val accent" id="ir-ion">Na⁺</span></div>
+          <div class="result-row"><span class="result-label">Configuration électronique (ion)</span><span class="result-val" id="ir-conf-ion">(2, 8) - 1s² 2s² 2p⁶</span></div>
+        </div>
+        <div class="piege-box"><strong>⚠️ Rappel</strong><br>Les protons du noyau ne changent PAS. Seul le nombre d'électrons varie.</div>
+        <div class="info-box" style="margin-top:6px;">
+          <strong>Légende canvas</strong>
+          <span style="display:inline-block;width:12px;height:12px;background:#F1C40F;border:2px solid #D35400;border-radius:50%;vertical-align:middle;margin:0 4px 0 2px;"></span>électrons gagnés / perdus
+        </div>
+      </div>
+    </div>
+
+    <!-- Tableau périodique simplifié -->
+    <div style="display:flex;gap:16px;margin-top:14px;align-items:flex-start;flex-wrap:wrap;">
+      <div style="flex:1;min-width:280px;background:#F8F8FF;border:2px solid var(--bleu2);border-radius:8px;padding:10px 12px;">
+        <div style="font-size:11px;font-weight:700;color:var(--bleu);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;">📊 Tableau périodique simplifié</div>
+        <table style="border-collapse:collapse;font-size:9px;width:100%;table-layout:fixed;">
+          <colgroup>
+            <col style="width:13%"><col style="width:13%">
+            <col style="width:4%;color:#aaa;font-size:8px;">
+            <col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:12%">
+          </colgroup>
+          <thead><tr>
+            <th style="text-align:center;font-size:8px;color:#888;font-weight:400;padding-bottom:2px;">1</th>
+            <th style="text-align:center;font-size:8px;color:#888;font-weight:400;">2</th>
+            <th></th>
+            <th style="text-align:center;font-size:8px;color:#888;font-weight:400;">13</th>
+            <th style="text-align:center;font-size:8px;color:#888;font-weight:400;">14</th>
+            <th style="text-align:center;font-size:8px;color:#888;font-weight:400;">15</th>
+            <th style="text-align:center;font-size:8px;color:#888;font-weight:400;">16</th>
+            <th style="text-align:center;font-size:8px;color:#888;font-weight:400;">17</th>
+            <th style="text-align:center;font-size:8px;color:#888;font-weight:400;">18</th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <td style="background:#f5f5f5;border:1px solid #ddd;border-radius:2px;padding:3px 2px;text-align:center;">H<br><span style="font-size:7px;color:#555;">1</span></td>
+              <td></td><td style="text-align:center;color:#bbb;font-size:9px;">…</td>
+              <td></td><td></td><td></td><td></td><td></td>
+              <td style="background:#FFF3CD;border:1px solid #ddd;border-radius:2px;padding:3px 2px;text-align:center;font-weight:700;">He<br><span style="font-size:7px;color:#555;">2</span></td>
+            </tr>
+            <tr>
+              <td style="background:#D6EAF8;border:1px solid #ddd;border-radius:2px;padding:3px 2px;text-align:center;font-weight:700;">Li<br><span style="font-size:7px;color:#555;">3</span></td>
+              <td style="border:1px solid #ddd;border-radius:2px;padding:3px 2px;text-align:center;">Be<br><span style="font-size:7px;color:#555;">4</span></td>
+              <td style="text-align:center;color:#bbb;font-size:9px;vertical-align:middle;">…</td>
+              <td style="border:1px solid #ddd;border-radius:2px;padding:3px 2px;text-align:center;">B<br><span style="font-size:7px;color:#555;">5</span></td>
+              <td style="border:1px solid #ddd;border-radius:2px;padding:3px 2px;text-align:center;">C<br><span style="font-size:7px;color:#555;">6</span></td>
+              <td style="border:1px solid #ddd;border-radius:2px;padding:3px 2px;text-align:center;">N<br><span style="font-size:7px;color:#555;">7</span></td>
+              <td style="border:1px solid #ddd;border-radius:2px;padding:3px 2px;text-align:center;">O<br><span style="font-size:7px;color:#555;">8</span></td>
+              <td style="background:#D5F5E3;border:1px solid #ddd;border-radius:2px;padding:3px 2px;text-align:center;font-weight:700;">F<br><span style="font-size:7px;color:#555;">9</span></td>
+              <td style="background:#FFF3CD;border:1px solid #ddd;border-radius:2px;padding:3px 2px;text-align:center;font-weight:700;">Ne<br><span style="font-size:7px;color:#555;">10</span></td>
+            </tr>
+            <tr>
+              <td style="background:#D6EAF8;border:1px solid #ddd;border-radius:2px;padding:3px 2px;text-align:center;font-weight:700;">Na<br><span style="font-size:7px;color:#555;">11</span></td>
+              <td style="border:1px solid #ddd;border-radius:2px;padding:3px 2px;text-align:center;">Mg<br><span style="font-size:7px;color:#555;">12</span></td>
+              <td style="text-align:center;color:#bbb;font-size:9px;vertical-align:middle;">…</td>
+              <td style="border:1px solid #ddd;border-radius:2px;padding:3px 2px;text-align:center;">Al<br><span style="font-size:7px;color:#555;">13</span></td>
+              <td style="border:1px solid #ddd;border-radius:2px;padding:3px 2px;text-align:center;">Si<br><span style="font-size:7px;color:#555;">14</span></td>
+              <td style="border:1px solid #ddd;border-radius:2px;padding:3px 2px;text-align:center;">P<br><span style="font-size:7px;color:#555;">15</span></td>
+              <td style="border:1px solid #ddd;border-radius:2px;padding:3px 2px;text-align:center;">S<br><span style="font-size:7px;color:#555;">16</span></td>
+              <td style="background:#D5F5E3;border:1px solid #ddd;border-radius:2px;padding:3px 2px;text-align:center;font-weight:700;">Cl<br><span style="font-size:7px;color:#555;">17</span></td>
+              <td style="background:#FFF3CD;border:1px solid #ddd;border-radius:2px;padding:3px 2px;text-align:center;font-weight:700;">Ar<br><span style="font-size:7px;color:#555;">18</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="display:flex;gap:10px;margin-top:6px;font-size:10px;flex-wrap:wrap;">
+          <span><span style="display:inline-block;width:10px;height:10px;background:#FFF3CD;border:1px solid #ddd;border-radius:2px;vertical-align:middle;margin-right:2px;"></span>Gaz nobles</span>
+          <span><span style="display:inline-block;width:10px;height:10px;background:#D6EAF8;border:1px solid #ddd;border-radius:2px;vertical-align:middle;margin-right:2px;"></span>Métaux alcalins</span>
+          <span><span style="display:inline-block;width:10px;height:10px;background:#D5F5E3;border:1px solid #ddd;border-radius:2px;vertical-align:middle;margin-right:2px;"></span>Halogènes</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="questions">
+      <div class="q-title">📋 Questions - 3 approches pour trouver l'ion formé</div>
+      <div class="question">
+        <p><span class="code code-app">APP</span><b>Q1 - Approche 1 : configuration électronique.</b> Sélectionne le sodium Na (\(Z=11\), configuration électronique 1s² 2s² 2p⁶ 3s¹). Quel gaz noble est le plus proche (avant ou après dans le tableau) ? Combien d'électrons Na doit-il céder pour acquérir sa configuration électronique ? Quelle est la charge de l'ion formé ?</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-app">APP</span><b>Q2 - Approche 2 : tableau périodique.</b> Sélectionne le chlore Cl (\(Z=17\)). Repère sa colonne dans le tableau simplifié ci-dessus. Combien lui manque-t-il d'électrons pour compléter sa couche externe ? En déduire la charge de l'ion formé.</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-rea">REA</span><b>Q3 - Approche 3 : règle du duet/octet.</b> Sélectionne l'oxygène O (\(Z=8\), configuration électronique 1s² 2s² 2p⁴). Quel ion forme-t-il ? Vérifie que la configuration électronique de cet ion respecte bien la règle de l'octet (compte les électrons sur la couche externe).</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-rea">REA</span><b>Q4.</b> Sélectionne le calcium Ca (\(Z=20\), configuration électronique 1s² 2s² 2p⁶ 3s² 3p⁶ 4s²). Utilise les 3 approches pour trouver l'ion formé. Les trois méthodes donnent-elles le même résultat ?</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-val">VAL</span><b>Q5.</b> compare la configuration électronique des ions formés par le sodium Na, le magnésium Mg et l'aluminium Al ? Quelle est-elle ? A quel gaz noble cette configuration électronique correspond-elle ?</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+    </div>
+    <div class="nav-bottom">
+      <button class="btn-nav" onclick="showTab(1)">← Précédente</button>
+      <button class="btn-nav" onclick="showTab(3)">Bilan →</button>
+    </div>
+  </div>
+
+  <!-- ══ ONGLET 4 - Bilan ══ -->
+  <div class="tab-content" id="tab-3">
+    <div class="situation-header">
+      <div class="situation-num">4</div>
+      <div>
+        <h2>Bilan - Configuration électronique, tableau périodique et ions</h2>
+        <p>Complète le tableau récapitulatif et le texte à trous sans utiliser les outils interactifs.</p>
+      </div>
+    </div>
+
+    <!-- Tableau récapitulatif -->
+    <div style="margin-bottom:16px;">
+      <div class="q-title" style="margin-top:0;">📊 Tableau récapitulatif</div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <tr style="background:var(--bleu);color:white;text-align:center;">
+            <th style="padding:6px 8px;border:1px solid #888;">Atome</th>
+            <th style="padding:6px 8px;border:1px solid #888;">Configuration électronique</th>
+            <th style="padding:6px 8px;border:1px solid #888;">Couche de valence</th>
+            <th style="padding:6px 8px;border:1px solid #888;">Électrons de valence</th>
+            <th style="padding:6px 8px;border:1px solid #888;">Famille</th>
+            <th style="padding:6px 8px;border:1px solid #888;">Ion formé</th>
+            <th style="padding:6px 8px;border:1px solid #888;">Gaz noble visé</th>
+          </tr>
+          <tr>
+            <td style="padding:5px 8px;border:1px solid #ccc;font-weight:700;text-align:center;">Na (Z=11)</td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="ex : 1s² 2s² 2p⁶ 3s¹"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="ex : n = 3"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+          </tr>
+          <tr style="background:#fafafa;">
+            <td style="padding:5px 8px;border:1px solid #ccc;font-weight:700;text-align:center;">Cl (Z=17)</td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="ex : 1s² 2s² 2p⁶ 3s¹"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="ex : n = 3"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+          </tr>
+          <tr>
+            <td style="padding:5px 8px;border:1px solid #ccc;font-weight:700;text-align:center;">O (Z=8)</td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="ex : 1s² 2s² 2p⁶ 3s¹"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="ex : n = 3"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+          </tr>
+          <tr style="background:#fafafa;">
+            <td style="padding:5px 8px;border:1px solid #ccc;font-weight:700;text-align:center;">Mg (Z=12)</td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="ex : 1s² 2s² 2p⁶ 3s¹"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="ex : n = 3"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+          </tr>
+          <tr>
+            <td style="padding:5px 8px;border:1px solid #ccc;font-weight:700;text-align:center;">F (Z=9)</td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="ex : 1s² 2s² 2p⁶ 3s¹"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="ex : n = 3"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+          </tr>
+          <tr style="background:#fafafa;">
+            <td style="padding:5px 8px;border:1px solid #ccc;font-weight:700;text-align:center;">Ca (Z=20)</td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="ex : 1s² 2s² 2p⁶ 3s¹"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="ex : n = 3"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+            <td style="padding:5px 8px;border:1px solid #ccc;"><input type="text" style="width:100%;border:none;font-size:12px;" placeholder="…"></td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Texte à trous -->
+    <div style="background:#F8F8FF;border:2px solid var(--bleu2);border-radius:8px;padding:14px 16px;margin-bottom:14px;">
+      <div class="q-title" style="margin-top:0;border-top:none;padding-top:0;">✏️ Texte à trous - Complète avec les mots suivants</div>
+      <div style="background:var(--bleu3);border-radius:6px;padding:8px 12px;margin-bottom:10px;font-size:12px;display:flex;flex-wrap:wrap;gap:8px;">
+        <span style="background:white;border:1px solid var(--bleu2);border-radius:4px;padding:2px 8px;font-weight:700;">numéro atomique</span>
+        <span style="background:white;border:1px solid var(--bleu2);border-radius:4px;padding:2px 8px;font-weight:700;">configuration électronique</span>
+        <span style="background:white;border:1px solid var(--bleu2);border-radius:4px;padding:2px 8px;font-weight:700;">électrons de valence</span>
+        <span style="background:white;border:1px solid var(--bleu2);border-radius:4px;padding:2px 8px;font-weight:700;">gaz noble</span>
+        <span style="background:white;border:1px solid var(--bleu2);border-radius:4px;padding:2px 8px;font-weight:700;">couche</span>
+        <span style="background:white;border:1px solid var(--bleu2);border-radius:4px;padding:2px 8px;font-weight:700;">période</span>
+        <span style="background:white;border:1px solid var(--bleu2);border-radius:4px;padding:2px 8px;font-weight:700;">colonne</span>
+        <span style="background:white;border:1px solid var(--bleu2);border-radius:4px;padding:2px 8px;font-weight:700;">famille chimique</span>
+        <span style="background:white;border:1px solid var(--bleu2);border-radius:4px;padding:2px 8px;font-weight:700;">ion</span>
+        <span style="background:white;border:1px solid var(--bleu2);border-radius:4px;padding:2px 8px;font-weight:700;">charge</span>
+      </div>
+      <div style="font-size:13px;line-height:2.4;">
+        <p>La <input type="text" id="trou1" style="width:180px;border:none;border-bottom:2px solid var(--bleu2);font-size:13px;padding:0 4px;" placeholder="……………………………"> d'un atome décrit la répartition de ses électrons sur les <input type="text" id="trou2" style="width:100px;border:none;border-bottom:2px solid var(--bleu2);font-size:13px;padding:0 4px;" placeholder="…………">s. Le nombre de couches occupées correspond au numéro de <input type="text" id="trou3" style="width:100px;border:none;border-bottom:2px solid var(--bleu2);font-size:13px;padding:0 4px;" placeholder="…………"> dans le tableau périodique.</p>
+        <p style="margin-top:6px;">Les électrons de la dernière couche s'appellent les <input type="text" id="trou4" style="width:160px;border:none;border-bottom:2px solid var(--bleu2);font-size:13px;padding:0 4px;" placeholder="………………………">. Leur nombre détermine la <input type="text" id="trou5" style="width:140px;border:none;border-bottom:2px solid var(--bleu2);font-size:13px;padding:0 4px;" placeholder="………………………"> de l'élément, c'est-à-dire la <input type="text" id="trou6" style="width:80px;border:none;border-bottom:2px solid var(--bleu2);font-size:13px;padding:0 4px;" placeholder="………"> dans le tableau périodique.</p>
+        <p style="margin-top:6px;">Pour acquérir la configuration électronique d'un <input type="text" id="trou7" style="width:110px;border:none;border-bottom:2px solid var(--bleu2);font-size:13px;padding:0 4px;" placeholder="…………………">, un atome peut perdre ou gagner des électrons pour former un <input type="text" id="trou8" style="width:60px;border:none;border-bottom:2px solid var(--bleu2);font-size:13px;padding:0 4px;" placeholder="……">. La <input type="text" id="trou9" style="width:90px;border:none;border-bottom:2px solid var(--bleu2);font-size:13px;padding:0 4px;" placeholder="…………"> de cet ion est égale au nombre d'électrons perdus (positive) ou gagnés (négative).</p>
+      </div>
+    </div>
+
+    <!-- Questions de bilan -->
+    <div class="questions">
+      <div class="q-title">📋 Questions de bilan</div>
+      <div class="question">
+        <p><span class="code code-val">VAL</span><b>Q1.</b> Sans utiliser les outils, donne la configuration électronique du soufre (\(Z=16\)). Place-le dans le tableau périodique : quelle est sa période ? Sa colonne ? Sa couche de valence ? Sa famille ?</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-val">VAL</span><b>Q2.</b> À partir de la configuration électronique du soufre S (\(Z=16\)), détermine l'ion qu'il forme en utilisant les trois approches (gaz noble voisin, colonne du tableau, règle de l'octet). Les trois méthodes concordent-elles ?</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-val">VAL</span><b>Q3.</b> Explique pourquoi des éléments situés dans la même colonne du tableau périodique ont des propriétés chimiques similaires. Donne un exemple avec les halogènes.</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+    </div>
+    <div class="nav-bottom">
+      <button class="btn-nav" onclick="showTab(2)">← Précédente</button>
+    </div>
+  </div>
+
+</div><!-- fin tabs-wrapper -->
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  DONNÉES
+// ═══════════════════════════════════════════════════════════════
+
+const ELEMENTS = [
+  {Z:1,  sym:'H',  nom:'Hydrogène',   c:[1],    per:1, col:1,  fam:'Autre'},
+  {Z:2,  sym:'He', nom:'Hélium',      c:[2],    per:1, col:18, fam:'Gaz noble'},
+  {Z:3,  sym:'Li', nom:'Lithium',     c:[2,1],  per:2, col:1,  fam:'Métaux alcalins'},
+  {Z:4,  sym:'Be', nom:'Béryllium',   c:[2,2],  per:2, col:2,  fam:'Autre'},
+  {Z:5,  sym:'B',  nom:'Bore',        c:[2,3],  per:2, col:13, fam:'Autre'},
+  {Z:6,  sym:'C',  nom:'Carbone',     c:[2,4],  per:2, col:14, fam:'Autre'},
+  {Z:7,  sym:'N',  nom:'Azote',       c:[2,5],  per:2, col:15, fam:'Autre'},
+  {Z:8,  sym:'O',  nom:'Oxygène',     c:[2,6],  per:2, col:16, fam:'Autre'},
+  {Z:9,  sym:'F',  nom:'Fluor',       c:[2,7],  per:2, col:17, fam:'Halogène'},
+  {Z:10, sym:'Ne', nom:'Néon',        c:[2,8],  per:2, col:18, fam:'Gaz noble'},
+  {Z:11, sym:'Na', nom:'Sodium',      c:[2,8,1],per:3, col:1,  fam:'Métaux alcalins'},
+  {Z:12, sym:'Mg', nom:'Magnésium',   c:[2,8,2],per:3, col:2,  fam:'Autre'},
+  {Z:13, sym:'Al', nom:'Aluminium',   c:[2,8,3],per:3, col:13, fam:'Autre'},
+  {Z:14, sym:'Si', nom:'Silicium',    c:[2,8,4],per:3, col:14, fam:'Autre'},
+  {Z:15, sym:'P',  nom:'Phosphore',   c:[2,8,5],per:3, col:15, fam:'Autre'},
+  {Z:16, sym:'S',  nom:'Soufre',      c:[2,8,6],per:3, col:16, fam:'Autre'},
+  {Z:17, sym:'Cl', nom:'Chlore',      c:[2,8,7],per:3, col:17, fam:'Halogène'},
+  {Z:18, sym:'Ar', nom:'Argon',       c:[2,8,8],per:3, col:18, fam:'Gaz noble'},
+];
+
+const ION_DATA = {
+  Na:{Z:11, conf:[2,8,1], ion:'Na⁺', charge:+1, delta:'perd 1 e⁻', gaz:'Ne', confIon:[2,8]},
+  Cl:{Z:17, conf:[2,8,7], ion:'Cl⁻', charge:-1, delta:'gagne 1 e⁻',gaz:'Ar', confIon:[2,8,8]},
+  Ca:{Z:20, conf:[2,8,8,2], ion:'Ca²⁺', charge:+2, delta:'perd 2 e⁻',gaz:'Ar', confIon:[2,8,8]},
+  Mg:{Z:12, conf:[2,8,2], ion:'Mg²⁺', charge:+2, delta:'perd 2 e⁻',gaz:'Ne', confIon:[2,8]},
+  K: {Z:19, conf:[2,8,8,1], ion:'K⁺',  charge:+1, delta:'perd 1 e⁻',gaz:'Ar', confIon:[2,8,8]},
+  F: {Z:9,  conf:[2,7],   ion:'F⁻',  charge:-1, delta:'gagne 1 e⁻',gaz:'Ne', confIon:[2,8]},
+  H: {Z:1,  conf:[1],     ion:'H⁺',  charge:+1, delta:'perd 1 e⁻', gaz:'(stable à 0 électron)', confIon:[]},
+  O: {Z:8,  conf:[2,6],   ion:'O²⁻', charge:-2, delta:'gagne 2 e⁻',gaz:'Ne', confIon:[2,8]},
+};
+
+// ═══════════════════════════════════════════════════════════════
+//  UTILITAIRES CANVAS
+// ═══════════════════════════════════════════════════════════════
+
+function drawArrow(ctx,x1,y1,x2,y2,color,lw){
+  const dx=x2-x1,dy=y2-y1,len=Math.sqrt(dx*dx+dy*dy);
+  if(len<4)return;
+  const ux=dx/len,uy=dy/len,h=Math.min(10,len*.35);
+  ctx.save();ctx.strokeStyle=color;ctx.lineWidth=lw||2;
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  ctx.fillStyle=color;
+  ctx.beginPath();ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-h*(ux-.4*uy),y2-h*(uy+.4*ux));
+  ctx.lineTo(x2-h*(ux+.4*uy),y2-h*(uy-.4*ux));
+  ctx.closePath();ctx.fill();ctx.restore();
+}
+
+function drawElectrons(ctx,cx,cy,r,totalN,color,size,startIdx,count){
+  if(totalN<=0)return;
+  startIdx=startIdx||0; count=(count!=null)?count:totalN;
+  color=color||'#1F4E79';size=size||5;
+  for(let i=startIdx;i<startIdx+count;i++){
+    if(i>=totalN)break;
+    const a=-Math.PI/2+(2*Math.PI/totalN)*i;
+    const ex=cx+r*Math.cos(a), ey=cy+r*Math.sin(a);
+    const isSpecial=(startIdx>0&&i>=startIdx);
+    ctx.beginPath();ctx.arc(ex,ey,size,0,2*Math.PI);
+    if(isSpecial){
+      ctx.fillStyle='#F1C40F';ctx.fill();
+      ctx.strokeStyle='#D35400';ctx.lineWidth=2;ctx.stroke();
+    }else{
+      ctx.fillStyle=color;ctx.fill();
+      ctx.strokeStyle='white';ctx.lineWidth=1;ctx.stroke();
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  ONGLET 1 - Configuration électronique
+// ═══════════════════════════════════════════════════════════════
+
+let currentZ = 1;
+
+function getElem(z){ return ELEMENTS.find(e=>e.Z===z)||ELEMENTS[0]; }
+function configStr(c){ return '('+c.join(', ')+')'; }
+
+function onSliderZ(v){
+  currentZ = parseInt(v);
+  document.getElementById('z-val').textContent = currentZ;
+  updateConfigPanel();
+  drawConfig();
+}
+
+function updateConfigPanel(){
+  const e = getElem(currentZ);
+  const valElec = e.c[e.c.length-1];
+  const famMap = {'Gaz noble':'Gaz noble','Métaux alcalin':'Métaux alcalin (col. 1)','Halogène':'Halogène (col. 17)'};
+  document.getElementById('elem-name').textContent = e.nom+' ('+e.sym+')';
+  document.getElementById('r-sym').textContent   = e.sym;
+  document.getElementById('r-z').textContent     = e.Z;
+  document.getElementById('r-config').textContent = orbConfig(e);
+  document.getElementById('r-val').textContent   = valElec;
+  document.getElementById('r-couche-val').textContent = 'n = '+e.c.length;
+  document.getElementById('r-pos').textContent   = 'Période '+e.per+' / Col. '+e.col;
+  document.getElementById('r-fam').textContent   = famMap[e.fam]||e.fam;
+}
+
+function drawConfig(){
+  const can=document.getElementById('c0');
+  const ctx=can.getContext('2d');
+  ctx.clearRect(0,0,can.width,can.height);
+  ctx.fillStyle='#F0F8FF';ctx.fillRect(0,0,can.width,can.height);
+  const e=getElem(currentZ);
+  const cx=175, cy=160;
+  const layerColors=['#C00000','#2E75B6','#1E6B2E'];
+  const layerR=[42,82,122];
+  const layerMax=[2,8,8];
+  for(let i=0;i<e.c.length;i++){
+    ctx.beginPath();ctx.arc(cx,cy,layerR[i],0,2*Math.PI);
+    ctx.strokeStyle='rgba(0,0,0,0.12)';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='rgba(0,0,0,0.45)';ctx.font='bold 10px Arial';ctx.textAlign='right';
+    ctx.fillText('n='+(i+1),cx-layerR[i]-4,cy-4);
+  }
+  ctx.textAlign='left';
+  const gr=ctx.createRadialGradient(cx-6,cy-6,2,cx,cy,20);
+  gr.addColorStop(0,'#555');gr.addColorStop(1,'#1a1a1a');
+  ctx.beginPath();ctx.arc(cx,cy,18,0,2*Math.PI);ctx.fillStyle=gr;ctx.fill();
+  ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle='white';ctx.font='bold 11px Arial';ctx.textAlign='center';
+  ctx.fillText(e.sym,cx,cy+4);ctx.textAlign='left';
+  for(let i=0;i<e.c.length;i++){
+    drawElectrons(ctx,cx,cy,layerR[i],e.c[i],layerColors[i],i===e.c.length-1?6.5:5);
+  }
+  const vn=e.c[e.c.length-1];
+  const li=e.c.length-1;
+  ctx.fillStyle=layerColors[li];ctx.font='bold 12px Arial';
+  ctx.fillText(vn+' électron'+(vn>1?'s':'')+' de valence (couche '+(li+1)+')',cx+layerR[li]+8,cy+35);
+  ctx.fillStyle='#1F4E79';ctx.font='bold 11px Arial';
+  ctx.fillText('Couche de valence : n = '+(li+1),cx+layerR[li]+8,cy+52);
+  // Libellé + config électronique en bas du canvas
+  const orbStr=orbConfig(e);
+  ctx.font='bold 11px Arial';
+  const labelW=ctx.measureText('Configuration électronique : ').width;
+  const totalW=labelW+ctx.measureText(orbStr).width;
+  const bx=(can.width-totalW)/2;
+  const by=can.height-12;
+  ctx.fillStyle='#555';ctx.textAlign='left';
+  ctx.fillText('Configuration électronique : ',bx,by);
+  ctx.fillStyle='#1F4E79';ctx.font='bold 12px Arial';
+  ctx.fillText(orbStr,bx+labelW,by);
+  ctx.textAlign='left';
+}
+
+function orbConfig(e){
+  const subshells=[
+    {n:1,l:'s',max:2},{n:2,l:'s',max:2},{n:2,l:'p',max:6},
+    {n:3,l:'s',max:2},{n:3,l:'p',max:6}
+  ];
+  const sup=['⁰','¹','²','³','⁴','⁵','⁶','⁷','⁸'];
+  let remaining=e.Z;
+  let result='';
+  for(const sh of subshells){
+    if(remaining<=0)break;
+    const n=Math.min(remaining,sh.max);
+    result+=(result?' ':'')+sh.n+sh.l+sup[n];
+    remaining-=n;
+  }
+  return result;
+}
+
+function var2hex(n){return {'bleu':'#1F4E79','rouge':'#C00000','vert':'#1E6B2E'}[n]||'#000';}
+
+// ═══════════════════════════════════════════════════════════════
+//  ONGLET 2 - Tableau périodique
+// ═══════════════════════════════════════════════════════════════
+
+function buildPeriodicTable(){
+  const layout=[
+    [1,1,1],[1,18,2],
+    [2,1,3],[2,2,4],[2,13,5],[2,14,6],[2,15,7],[2,16,8],[2,17,9],[2,18,10],
+    [3,1,11],[3,2,12],[3,13,13],[3,14,14],[3,15,15],[3,16,16],[3,17,17],[3,18,18],
+  ];
+  const grid=document.getElementById('perio-container');
+  const g=document.createElement('div');g.className='perio-grid';
+  const cells={};
+  for(let r=1;r<=3;r++) for(let c=1;c<=18;c++) cells[r+'_'+c]=null;
+  layout.forEach(([r,c,z])=>cells[r+'_'+c]=z);
+  for(let r=1;r<=3;r++){
+    for(let c=1;c<=18;c++){
+      const z=cells[r+'_'+c];
+      const div=document.createElement('div');
+      if(!z){div.className='perio-cell perio-empty';div.innerHTML='&nbsp;';}
+      else{
+        const e=getElem(z);
+        const fclass=e.fam==='Gaz noble'?'gaz-noble':e.fam==='Métaux alcalin'?'alcalin':e.fam==='Halogène'?'halogene':'';
+        div.className='perio-cell '+(fclass||'');
+        div.innerHTML=`<span class="perio-z">${z}</span><span class="perio-sym">${e.sym}</span><span class="perio-nom">${e.nom}</span>`;
+        div.onclick=()=>selectPerio(z,div);
+      }
+      g.appendChild(div);
+    }
+  }
+  grid.appendChild(g);
+}
+
+let selectedPerioDiv=null;
+
+function selectPerio(z,div){
+  if(selectedPerioDiv)selectedPerioDiv.classList.remove('selected');
+  div.classList.add('selected');selectedPerioDiv=div;
+  const e=getElem(z);
+  const val=e.c[e.c.length-1];
+  const subshells=[{n:1,l:'s',max:2},{n:2,l:'s',max:2},{n:2,l:'p',max:6},{n:3,l:'s',max:2},{n:3,l:'p',max:6}];
+  const sup=['⁰','¹','²','³','⁴','⁵','⁶','⁷','⁸'];
+  let remaining=e.Z;
+  const filled=[];
+  for(const sh of subshells){
+    if(remaining<=0)break;
+    const n=Math.min(remaining,sh.max);
+    filled.push({sh,n});
+    remaining-=n;
+  }
+  const lastN=e.per;
+  let orbHTML='';
+  filled.forEach(({sh,n})=>{
+    const isLastLayer=(sh.n===lastN);
+    const nCol   = isLastLayer ? '#148F77' : '#333';
+    const expCol = isLastLayer ? '#D35400' : '#333';
+    orbHTML+=(orbHTML?'&nbsp;':'')
+      +'<span style="color:'+nCol+';font-weight:'+(isLastLayer?'700':'400')+';">'+sh.n+'</span>'
+      +'<span style="color:#333;">'+sh.l+'</span>'
+      +'<span style="color:'+expCol+';font-weight:'+(isLastLayer?'700':'400')+';">'+sup[n]+'</span>';
+  });
+  const valCol='#D35400';
+  const perCol='#148F77';
+  document.getElementById('pi-elem').textContent=e.nom+' ('+e.sym+', Z='+z+')';
+  document.getElementById('pi-config').innerHTML='Z='+z+' → '+orbHTML;
+  document.getElementById('pi-val').innerHTML='<span style="color:'+valCol+';font-weight:700;">'+val+'</span>';
+  document.getElementById('pi-per').innerHTML='<span style="color:'+perCol+';font-weight:700;">Période '+e.per+'</span>';
+  document.getElementById('pi-couche-val').innerHTML='<span style="font-weight:700;">n = '+e.per+'</span>';
+  document.getElementById('pi-fam').textContent=e.fam;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  ONGLET 3 - Ions monoatomiques
+// ═══════════════════════════════════════════════════════════════
+
+let currentIon='Na';
+
+function selectIon(key,btn){
+  currentIon=key;
+  document.querySelectorAll('.ion-select-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  updateIonPanel();
+  drawIon();
+}
+
+function updateIonPanel(){
+  const d=ION_DATA[currentIon];
+  function confToOrbStr(cArr){
+    const subshells=[{n:1,l:'s',max:2},{n:2,l:'s',max:2},{n:2,l:'p',max:6},{n:3,l:'s',max:2},{n:3,l:'p',max:6},{n:3,l:'d',max:10},{n:4,l:'s',max:2}];
+    const sup=['⁰','¹','²','³','⁴','⁵','⁶','⁷','⁸','⁹','¹⁰'];
+    let remaining=cArr.reduce((a,b)=>a+b,0);
+    let result='';
+    for(const sh of subshells){
+      if(remaining<=0)break;
+      const n=Math.min(remaining,sh.max);
+      result+=(result?' ':'')+sh.n+sh.l+sup[n];
+      remaining-=n;
+    }
+    return result;
+  }
+  document.getElementById('ir-atome').textContent=currentIon+' (Z='+d.Z+')';
+  document.getElementById('ir-conf-at').textContent=confToOrbStr(d.conf);
+  document.getElementById('ir-gaz').textContent=d.gaz+' - '+confToOrbStr(d.confIon.length?d.confIon:[]);
+  document.getElementById('ir-delta').textContent=d.delta;
+  document.getElementById('ir-ion').textContent=d.ion;
+  document.getElementById('ir-conf-ion').textContent=d.confIon.length?confToOrbStr(d.confIon):'(ion sans électrons)';
+}
+
+function drawIon(){
+  const can=document.getElementById('c2');
+  const ctx=can.getContext('2d');
+  ctx.clearRect(0,0,can.width,can.height);
+  ctx.fillStyle='#F5F5FF';ctx.fillRect(0,0,can.width,can.height);
+  const d=ION_DATA[currentIon];
+  const colors=['#C00000','#2E75B6','#1E6B2E','#E67E22'];
+  const nLayersMax=Math.max(d.conf.length, d.confIon.length);
+  const baseR=Math.min(26, Math.floor((can.height/2 - 30) / nLayersMax));
+  const layerR=[baseR, baseR*2, baseR*3, baseR*4];
+  const cy=can.height/2;
+  const rAtom=layerR[Math.max(d.conf.length,1)-1];
+  const rIon=d.confIon.length>0?layerR[d.confIon.length-1]:18;
+  const arrowW=70;
+  const margin=12;
+  const totalNeeded = rAtom + margin + arrowW + margin + rIon;
+  const cx1 = Math.max(rAtom+6, (can.width - totalNeeded)/2);
+  const cx2 = cx1 + rAtom + margin + arrowW + margin + rIon;
+  const nDelta=Math.abs(d.conf.reduce((a,b)=>a+b,0) - d.confIon.reduce((a,b)=>a+b,0));
+  const gaining=d.charge<0;
+  const highlightAtom = gaining ? [] : [d.conf.length-1];
+  drawAtomScheme(ctx,cx1,cy,d.conf,colors,layerR,currentIon,d.Z,'Atome '+currentIon, highlightAtom, nDelta, 'perd');
+  const arrowX1=cx1+rAtom+margin;
+  const arrowX2=arrowX1+arrowW;
+  const arrowMid=(arrowX1+arrowX2)/2;
+  ctx.fillStyle='#444';ctx.font='bold 12px Arial';ctx.textAlign='center';
+  ctx.fillText(d.delta,arrowMid,cy-14);
+  drawArrow(ctx,arrowX1,cy,arrowX2,cy,'#444',2.5);
+  const eColor='#F1C40F';
+  const eBorderColor='#D35400';
+  for(let k=0;k<nDelta;k++){
+    const ex=arrowMid-((nDelta-1)/2-k)*14;
+    ctx.beginPath();ctx.arc(ex,cy+18,6,0,2*Math.PI);
+    ctx.fillStyle=eColor;ctx.fill();
+    ctx.strokeStyle=eBorderColor;ctx.lineWidth=1.5;ctx.stroke();
+    ctx.fillStyle='white';ctx.font='bold 10px Arial';ctx.textAlign='center';
+    ctx.fillText('e⁻',ex,cy+22);
+  }
+  ctx.textAlign='left';
+  const highlightIon = gaining ? [d.confIon.length-1] : [];
+  if(d.confIon.length===0){
+    const g2=ctx.createRadialGradient(cx2-4,cy-4,1,cx2,cy,15);
+    g2.addColorStop(0,'#666');g2.addColorStop(1,'#222');
+    ctx.beginPath();ctx.arc(cx2,cy,15,0,2*Math.PI);ctx.fillStyle=g2;ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,0.3)';ctx.lineWidth=1;ctx.stroke();
+    ctx.fillStyle='white';ctx.font='bold 11px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('H',cx2,cy);ctx.textBaseline='alphabetic';
+    ctx.fillStyle='#555';ctx.font='bold 11px Arial';ctx.textAlign='center';
+    ctx.fillText('Ion H⁺',cx2,cy+28);
+    ctx.fillStyle='#C00000';ctx.font='bold 13px Arial';
+    ctx.fillText('charge : +1',cx2,cy+44);
+    ctx.fillStyle='#888';ctx.font='10px Arial';
+    ctx.fillText('(noyau seul, 0 e⁻)',cx2,cy+58);
+    ctx.textAlign='left';
+  } else {
+    drawAtomScheme(ctx,cx2,cy,d.confIon,colors,layerR,d.ion,'?','Ion '+d.ion, highlightIon, nDelta, 'gagne');
+    const chargeStr=d.charge>0?'+'+d.charge:String(d.charge);
+    const chargeColor=d.charge>0?'#C00000':'#1E6B2E';
+    ctx.fillStyle=chargeColor;ctx.font='bold 13px Arial';ctx.textAlign='center';
+    const rLast=d.confIon.length>0?layerR[d.confIon.length-1]:18;
+    const chargeY=Math.min(cy+rLast+20, can.height-8);
+    ctx.fillText('charge : '+chargeStr,cx2,chargeY);
+    ctx.textAlign='left';
+  }
+}
+
+function drawAtomScheme(ctx,cx,cy,conf,colors,layerR,sym,Z,label,highlightLayers,nHighlight,mode){
+  highlightLayers=highlightLayers||[];
+  for(let i=0;i<conf.length;i++){
+    ctx.beginPath();ctx.arc(cx,cy,layerR[i],0,2*Math.PI);
+    const isHL=highlightLayers.includes(i);
+    ctx.strokeStyle=isHL?'#F39C12':'rgba(0,0,0,0.12)';
+    ctx.lineWidth=isHL?2:1.5;
+    ctx.setLineDash(isHL?[]:[4,4]);ctx.stroke();ctx.setLineDash([]);
+  }
+  const g=ctx.createRadialGradient(cx-4,cy-4,1,cx,cy,15);
+  g.addColorStop(0,'#666');g.addColorStop(1,'#222');
+  ctx.beginPath();ctx.arc(cx,cy,15,0,2*Math.PI);ctx.fillStyle=g;ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,0.3)';ctx.lineWidth=1;ctx.stroke();
+  ctx.fillStyle='white';ctx.font='bold 10px Arial';ctx.textAlign='center';
+  ctx.fillText(sym.replace(/[⁺⁻²⁰¹³]/g,'').replace('−',''),cx,cy+4);
+  ctx.textAlign='left';
+  for(let i=0;i<conf.length;i++){
+    const isHL=highlightLayers.includes(i);
+    const total=conf[i];
+    const normalN= isHL&&mode==='perd' ? total-nHighlight : total;
+    const highlightN= isHL&&mode==='perd' ? nHighlight : (isHL&&mode==='gagne' ? nHighlight : 0);
+    if(normalN>0) drawElectrons(ctx,cx,cy,layerR[i],normalN,colors[i],i===conf.length-1?6:4.5,0,normalN);
+    if(highlightN>0){
+      drawElectrons(ctx,cx,cy,layerR[i],total,colors[i],i===conf.length-1?6:4.5,normalN,highlightN);
+    }
+  }
+  const r=conf.length>0?layerR[conf.length-1]+14:24;
+  const labelY=cy+r+16;
+  ctx.fillStyle='#333';ctx.font='bold 11px Arial';ctx.textAlign='center';
+  ctx.fillText(label,cx,labelY);
+  ctx.textAlign='left';
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  NAVIGATION ET GLOBAUX
+// ═══════════════════════════════════════════════════════════════
+
+const DRAW_FNS=[drawConfig, ()=>{}, drawIon, ()=>{}];
+
+function showTab(idx){
+  document.querySelectorAll('.tab-content').forEach((t,i)=>t.classList.toggle('active',i===idx));
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',i===idx));
+  if(DRAW_FNS[idx]) DRAW_FNS[idx]();
+}
+
+let toolboxOpen=true;
+function toggleToolbox(){
+  toolboxOpen=!toolboxOpen;
+  document.getElementById('toolbox-body').classList.toggle('collapsed',!toolboxOpen);
+  document.getElementById('toolbox-arrow').textContent=toolboxOpen?'▼':'▶';
+}
+
+const SAVE_KEY='tp_ch3_config';
+function sauvegarder(){
+  const data={};
+  document.querySelectorAll('textarea').forEach((el,i)=>data['ta_'+i]=el.value);
+  document.querySelectorAll('.eleve-header input').forEach((el,i)=>data['ev_'+i]=el.value);
+  document.querySelectorAll('#tab-3 input[type=text]').forEach((el,i)=>data['bi_'+i]=el.value);
+  localStorage.setItem(SAVE_KEY,JSON.stringify(data));
+  const s=document.getElementById('save-status');
+  s.textContent='✅ Sauvegardé à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  setTimeout(()=>s.textContent='',4000);
+}
+function charger(){
+  const raw=localStorage.getItem(SAVE_KEY);
+  if(!raw){alert('Aucune sauvegarde trouvée.');return;}
+  const data=JSON.parse(raw);
+  document.querySelectorAll('textarea').forEach((el,i)=>{if(data['ta_'+i]!==undefined)el.value=data['ta_'+i];});
+  document.querySelectorAll('.eleve-header input').forEach((el,i)=>{if(data['ev_'+i]!==undefined)el.value=data['ev_'+i];});
+  document.querySelectorAll('#tab-3 input[type=text]').forEach((el,i)=>{if(data['bi_'+i]!==undefined)el.value=data['bi_'+i];});
+  const s=document.getElementById('save-status');
+  s.textContent='📂 Réponses chargées.';setTimeout(()=>s.textContent='',4000);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════════════
+
+window.onload=()=>{
+  if(window.renderMathInElement){
+    renderMathInElement(document.body,{
+      delimiters:[
+        {left:'\\(',right:'\\)',display:false},
+        {left:'\\[',right:'\\]',display:true}
+      ],throwOnError:false
+    });
+  }
+  buildPeriodicTable();
+  updateConfigPanel();
+  drawConfig();
+  updateIonPanel();
+  drawIon();
+};
+</script>
+</body>
+</html>
